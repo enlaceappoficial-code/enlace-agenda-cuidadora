@@ -68,7 +68,7 @@ export const PlannerCalendar: React.FC<Props> = ({
         <div
           className={`flex items-center justify-between gap-1 border-b px-2 py-1.5 ${shiftMeta.stripClass}`}
         >
-          <div className="flex items-center gap-1.5 min-w-0">
+          <div className="flex items-center gap-1 min-w-0">
             <span
               className={`inline-flex h-6 min-w-6 items-center justify-center rounded-lg px-1 text-xs font-black ${
                 day.isToday
@@ -78,11 +78,9 @@ export const PlannerCalendar: React.FC<Props> = ({
             >
               {day.dayOfMonth}
             </span>
-            {showWeekdayName && (
-              <span className="text-xs font-bold opacity-85 truncate">
-                {WEEKDAY_NAMES[day.dayOfWeek]}
-              </span>
-            )}
+            <span className="text-[11px] font-extrabold uppercase tracking-tight opacity-85 truncate">
+              {showWeekdayName ? WEEKDAY_NAMES[day.dayOfWeek] : WEEKDAY_SHORT[day.dayOfWeek]}
+            </span>
           </div>
 
           <span className="truncate text-[11px] sm:text-xs font-extrabold leading-tight">
@@ -225,10 +223,10 @@ export const PlannerCalendar: React.FC<Props> = ({
         {months.map((m) => (
           <article
             key={`${m.year}-${m.month}`}
-            className="overflow-hidden rounded-3xl border border-rose-200/80 bg-white/90 shadow-md shadow-rose-100/50"
+            className="rounded-3xl border border-rose-200/80 bg-white/90 shadow-md shadow-rose-100/50"
           >
             {/* Cabecera del mes con resumen de turnos y compromisos */}
-            <header className="flex flex-wrap items-center justify-between gap-3 border-b border-rose-100 bg-gradient-to-r from-rose-50 via-pink-50/60 to-violet-50 px-5 py-4">
+            <header className="flex flex-wrap items-center justify-between gap-3 rounded-t-3xl border-b border-rose-100 bg-gradient-to-r from-rose-50 via-pink-50/60 to-violet-50 px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <CalendarDays className="h-5 w-5 text-rose-500" />
                 <h3 className="text-lg sm:text-xl font-black text-slate-800">
@@ -259,15 +257,15 @@ export const PlannerCalendar: React.FC<Props> = ({
             </header>
 
             {viewMode === 'grid' ? (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto lg:overflow-x-visible">
                 <div className="min-w-[780px] p-3 sm:p-4 space-y-2">
-                  {/* Encabezado Lunes a Domingo */}
-                  <div className="grid grid-cols-7 gap-2 px-1 text-center text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                  {/* Encabezado Lunes a Domingo fijo al bajar (sticky) */}
+                  <div className="sticky top-0 z-20 -mx-1 grid grid-cols-7 gap-2 rounded-2xl bg-white/95 px-1 py-2 text-center text-xs font-extrabold uppercase tracking-wider text-slate-500 shadow-xs backdrop-blur">
                     {WEEKDAY_SHORT.map((wd, idx) => (
                       <div
                         key={wd}
                         className={`rounded-xl py-1.5 ${
-                          idx >= 5 ? 'bg-purple-50 text-purple-700' : 'bg-stone-100/80 text-slate-600'
+                          idx >= 5 ? 'bg-purple-100/90 text-purple-800' : 'bg-stone-100 text-slate-700'
                         }`}
                       >
                         {WEEKDAY_NAMES[idx]}

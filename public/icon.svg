@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe4e6"/>
+      <stop offset="50%" stop-color="#f3e8ff"/>
+      <stop offset="100%" stop-color="#e0f2fe"/>
+    </linearGradient>
+    <linearGradient id="head" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#c084fc"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <!-- Planner card -->
+  <rect x="76" y="108" width="360" height="328" rx="40" fill="#ffffff" stroke="#fda4af" stroke-width="10"/>
+  <path d="M76 148a40 40 0 0 1 40-40h280a40 40 0 0 1 40 40v50H76z" fill="url(#head)"/>
+  <!-- Planner rings -->
+  <rect x="148" y="78" width="24" height="56" rx="12" fill="#475569"/>
+  <rect x="244" y="78" width="24" height="56" rx="12" fill="#475569"/>
+  <rect x="340" y="78" width="24" height="56" rx="12" fill="#475569"/>
+  <!-- 4 horizontal stacked strips matching client's drawing -->
+  <!-- Strip 1: Turno -->
+  <rect x="108" y="220" width="296" height="40" rx="12" fill="#fef3c7" stroke="#fbbf24" stroke-width="4"/>
+  <circle cx="134" cy="240" r="10" fill="#f59e0b"/>
+  <!-- Strip 2: Evento 1 (rose) -->
+  <rect x="108" y="274" width="296" height="40" rx="12" fill="#ffe4e6" stroke="#fb7185" stroke-width="4"/>
+  <circle cx="134" cy="294" r="10" fill="#f43f5e"/>
+  <!-- Strip 3: Evento 2 (mint) -->
+  <rect x="108" y="328" width="296" height="40" rx="12" fill="#d1fae5" stroke="#34d399" stroke-width="4"/>
+  <circle cx="134" cy="348" r="10" fill="#10b981"/>
+  <!-- Strip 4: Feriado / Habil -->
+  <rect x="108" y="382" width="296" height="30" rx="10" fill="#ede9fe"/>
+</svg>

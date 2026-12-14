@@ -219,6 +219,7 @@ export const App: React.FC = () => {
       '🌸 *Mi Planner Personal — Turnos y Compromisos*',
       'Organiza tus turnos (Día, Noche, Saliente, Libre), agenda varios compromisos por color en cada día y recibe recordatorios el día anterior.',
       '',
+      '📲 Pruébala e instálala aquí: https://planner.redenlace.cl',
       '🌐 Desarrollado a medida por *ENLACE · Soluciones Digitales*: https://redenlace.cl',
     ];
     window.open(

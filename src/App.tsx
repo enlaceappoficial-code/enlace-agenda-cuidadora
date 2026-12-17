@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ExternalLink, Share2, Sparkles, Wifi, WifiOff } from 'lucide-react';
+import { Download, ExternalLink, Share2, Sparkles, Wifi, WifiOff } from 'lucide-react';
 import { CycleConfigurator } from './components/CycleConfigurator';
 import { DayModal } from './components/DayModal';
-import { InstallBanner } from './components/InstallBanner';
+import { InstallBanner, usePwaInstall } from './components/InstallBanner';
 import { PlannerCalendar } from './components/PlannerCalendar';
 import { ReminderBar } from './components/ReminderBar';
 import { ComputedPlannerDay, PlannerConfig, PlannerEvent, ShiftKind } from './types';
@@ -117,6 +117,7 @@ export const App: React.FC = () => {
   });
   const [selectedDateStr, setSelectedDateStr] = useState<string | null>(null);
   const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
+  const { installed, triggerInstall, showGuide, setShowGuide } = usePwaInstall();
 
   useEffect(() => {
     try {
@@ -256,6 +257,17 @@ export const App: React.FC = () => {
           </div>
 
           <div className="no-print flex flex-wrap items-center gap-2">
+            {!installed && (
+              <button
+                type="button"
+                onClick={triggerInstall}
+                className="inline-flex items-center gap-1.5 rounded-2xl bg-rose-500 px-3.5 py-1.5 text-xs font-extrabold text-white shadow-xs shadow-rose-300 hover:bg-rose-600 transition cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Instalar App
+              </button>
+            )}
+
             <button
               type="button"
               onClick={handleShareWhatsApp}
@@ -405,7 +417,12 @@ export const App: React.FC = () => {
         </div>
       </footer>
 
-      <InstallBanner />
+      <InstallBanner
+        installed={installed}
+        onInstall={triggerInstall}
+        showGuide={showGuide}
+        onCloseGuide={() => setShowGuide(false)}
+      />
     </div>
   );
 };

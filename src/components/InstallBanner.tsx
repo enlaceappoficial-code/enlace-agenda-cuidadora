@@ -1,5 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Download, MoreVertical, PlusSquare, Share, Smartphone, X } from 'lucide-react';
+import {
+  CheckCircle2,
+  Download,
+  MoreVertical,
+  PlusSquare,
+  Share,
+  Smartphone,
+  X,
+} from 'lucide-react';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -21,13 +29,9 @@ function isIOS(): boolean {
   return /iPhone|iPad|iPod/i.test(ua) || iPadOS;
 }
 
-export const InstallBanner: React.FC = () => {
+export function usePwaInstall() {
   const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [installed, setInstalled] = useState<boolean>(isStandalone());
-  const [hidden, setHidden] = useState<boolean>(() => {
-    const at = Number(localStorage.getItem(DISMISS_KEY) || 0);
-    return at > 0 && Date.now() - at < 3 * 86_400_000;
-  });
   const [showGuide, setShowGuide] = useState(false);
 
   useEffect(() => {
@@ -47,9 +51,7 @@ export const InstallBanner: React.FC = () => {
     };
   }, []);
 
-  if (installed || hidden) return null;
-
-  const handleInstall = async () => {
+  const triggerInstall = async () => {
     if (promptEvent) {
       await promptEvent.prompt();
       const choice = await promptEvent.userChoice;
@@ -60,49 +62,72 @@ export const InstallBanner: React.FC = () => {
     setShowGuide(true);
   };
 
+  return { installed, triggerInstall, showGuide, setShowGuide };
+}
+
+interface BannerProps {
+  installed: boolean;
+  onInstall: () => void;
+  showGuide: boolean;
+  onCloseGuide: () => void;
+}
+
+export const InstallBanner: React.FC<BannerProps> = ({
+  installed,
+  onInstall,
+  showGuide,
+  onCloseGuide,
+}) => {
+  const [hidden, setHidden] = useState<boolean>(() => {
+    const at = Number(localStorage.getItem(DISMISS_KEY) || 0);
+    return at > 0 && Date.now() - at < 24 * 60 * 60 * 1000;
+  });
+
   return (
     <>
-      <div
-        className="no-print fixed inset-x-0 bottom-0 z-40 p-3"
-        style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
-      >
-        <div className="mx-auto flex max-w-2xl items-center gap-3 rounded-3xl border border-rose-300 bg-white/95 p-3 sm:p-4 shadow-xl shadow-rose-200/70 backdrop-blur">
-          <img
-            src="/icon-192.png"
-            alt="Mi Planner"
-            className="h-13 w-13 shrink-0 rounded-2xl ring-1 ring-rose-200"
-          />
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-black text-slate-800">Instala Mi Planner en tu celular</p>
-            <p className="text-xs text-slate-500">
-              Ábrela directo desde tu pantalla de inicio y úsala sin internet.
-            </p>
+      {!installed && !hidden && (
+        <div
+          className="no-print fixed inset-x-0 bottom-0 z-40 p-3"
+          style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+        >
+          <div className="mx-auto flex max-w-2xl items-center gap-3 rounded-3xl border border-rose-300 bg-white/95 p-3 sm:p-4 shadow-xl shadow-rose-200/70 backdrop-blur">
+            <img
+              src="/icon-192.png"
+              alt="Mi Planner"
+              className="h-13 w-13 shrink-0 rounded-2xl ring-1 ring-rose-200"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-black text-slate-800">Instala Mi Planner en tu celular</p>
+              <p className="text-xs text-slate-500">
+                Ábrela directo desde tu pantalla de inicio y úsala sin internet.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onInstall}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl bg-rose-500 px-4 py-2.5 text-xs sm:text-sm font-black text-white shadow-md shadow-rose-500/25 hover:bg-rose-600 cursor-pointer"
+            >
+              <Download className="h-4 w-4" />
+              Instalar
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                localStorage.setItem(DISMISS_KEY, String(Date.now()));
+                setHidden(true);
+              }}
+              aria-label="Cerrar"
+              className="rounded-xl p-1.5 text-slate-400 hover:bg-stone-100 hover:text-slate-700 cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={handleInstall}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl bg-rose-500 px-4 py-2.5 text-xs sm:text-sm font-black text-white shadow-md shadow-rose-500/25 hover:bg-rose-600 cursor-pointer"
-          >
-            <Download className="h-4 w-4" />
-            Instalar
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              localStorage.setItem(DISMISS_KEY, String(Date.now()));
-              setHidden(true);
-            }}
-            aria-label="Cerrar"
-            className="rounded-xl p-1.5 text-slate-400 hover:bg-stone-100 hover:text-slate-700 cursor-pointer"
-          >
-            <X className="h-4 w-4" />
-          </button>
         </div>
-      </div>
+      )}
 
       {showGuide && (
         <div
-          onClick={() => setShowGuide(false)}
+          onClick={onCloseGuide}
           className="no-print fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/45 p-4 backdrop-blur-xs"
         >
           <div
@@ -118,8 +143,8 @@ export const InstallBanner: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setShowGuide(false)}
-                className="rounded-xl bg-stone-100 p-1.5 text-slate-500"
+                onClick={onCloseGuide}
+                className="rounded-xl bg-stone-100 p-1.5 text-slate-500 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -149,8 +174,19 @@ export const InstallBanner: React.FC = () => {
                   <Download className="h-5 w-5 shrink-0 text-rose-500" />
                   <span>Toca <b>«Instalar aplicación»</b> o <b>«Agregar a pantalla principal»</b>.</span>
                 </li>
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
+                  <span>Confirma con <b>Instalar</b> y aparecerá como app en tu teléfono.</span>
+                </li>
               </ol>
             )}
+            <button
+              type="button"
+              onClick={onCloseGuide}
+              className="w-full rounded-2xl bg-rose-50 py-2.5 text-sm font-bold text-rose-700 hover:bg-rose-100 cursor-pointer"
+            >
+              Entendido
+            </button>
           </div>
         </div>
       )}
